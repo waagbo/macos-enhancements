@@ -3,13 +3,13 @@
 <plist version="1.0">
 <dict>
   <key>Label</key><string>com.waagbo.macos-enhancements.right-command</string>
-  <!-- Right Command (0xE7) sends Option (0xE2) -->
+  <!-- Swaps right Command (0xE7) and right Option (0xE6) -->
   <key>ProgramArguments</key>
   <array>
     <string>/usr/bin/hidutil</string>
     <string>property</string>
     <string>--set</string>
-    <string>{"UserKeyMapping":[{"HIDKeyboardModifierMappingSrc":0x7000000E7,"HIDKeyboardModifierMappingDst":0x7000000E2}]}</string>
+    <string>{"UserKeyMapping":[{"HIDKeyboardModifierMappingSrc":0x7000000E7,"HIDKeyboardModifierMappingDst":0x7000000E6},{"HIDKeyboardModifierMappingSrc":0x7000000E6,"HIDKeyboardModifierMappingDst":0x7000000E7}]}</string>
   </array>
   <key>RunAtLoad</key><true/>
 </dict>

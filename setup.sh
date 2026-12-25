@@ -1,6 +1,6 @@
 #!/bin/bash
-# Installs or removes the keyboard layout and the right Command remap for the
-# current user. Homebrew runs this; it also works on its own. Needs no sudo.
+# Installs or removes the keyboard layout and the right Command/Option swap for
+# the current user. Homebrew runs this; it also works on its own. Needs no sudo.
 set -euo pipefail
 
 source_dir="$(cd "$(dirname "$0")" && pwd)/keyboard"
@@ -23,7 +23,9 @@ stop_agent() {
 only_our_remap() {
   local active
   active="$(hidutil property --get UserKeyMapping | awk '/HIDKeyboardModifierMapping/ {print $1 $3}' | sort -u)"
-  [ "$active" = "HIDKeyboardModifierMappingDst30064771298;
+  [ "$active" = "HIDKeyboardModifierMappingDst30064771302;
+HIDKeyboardModifierMappingDst30064771303;
+HIDKeyboardModifierMappingSrc30064771302;
 HIDKeyboardModifierMappingSrc30064771303;" ]
 }
 
@@ -39,7 +41,7 @@ install_all() {
   if launchctl print "$domain" >/dev/null 2>&1; then
     launchctl bootstrap "$domain" "$agent_path"
   else
-    echo "You aren't logged in to the desktop; the remap will start when you are."
+    echo "You aren't logged in to the desktop; the key swap will start when you are."
   fi
 }
 

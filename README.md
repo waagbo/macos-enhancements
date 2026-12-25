@@ -4,8 +4,8 @@ Two keyboard tweaks that make a Mac type more like Linux:
 
 - **US International with AltGr dead keys**, a layout that behaves like Linux's
   "English (intl., with AltGr dead keys)".
-- **Right ⌘ acts as ⌥**, so AltGr is the first key to the right of the space bar.
-  Right ⌥ stays ⌥.
+- **Right ⌘ and right ⌥ swapped**, so AltGr is the first key to the right of the
+  space bar.
 
 ## Install
 
@@ -13,8 +13,8 @@ Two keyboard tweaks that make a Mac type more like Linux:
 brew install waagbo/tap/macos-enhancements
 ```
 
-It installs for your user only and doesn't ask for a password. The right ⌘ key
-changes straight away and at every login. The layout needs turning on once:
+It installs for your user only and doesn't ask for a password. The right ⌘
+and ⌥ keys swap straight away and at every login. The layout needs turning on once:
 
 1. Open System Settings → Keyboard → Text Input → Input Sources → Edit… → **+**.
 2. Search for "AltGr" (it is listed under Others) and add
@@ -43,9 +43,9 @@ Switch to another input source first if you are using the layout.
 - If a dead key is followed by a key it can't combine with, both characters are
   typed (for example `´x`). This is the macOS convention; Linux drops the sequence.
 
-## The right ⌘ key
+## The right ⌘ and ⌥ keys
 
-A login agent sets the remap with Apple's `hidutil`. macOS keeps a single list of
+A login agent swaps them with Apple's `hidutil`. macOS keeps a single list of
 these remaps, so installing this replaces any others you have set with `hidutil`.
 
 ## Without Homebrew
