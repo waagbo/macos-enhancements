@@ -1,0 +1,54 @@
+#!/bin/bash
+# Installs or removes the keyboard layout and the right Command remap for the
+# current user. Homebrew runs this; it also works on its own. Needs no sudo.
+set -euo pipefail
+
+source_dir="$(cd "$(dirname "$0")" && pwd)/keyboard"
+layout="US-Intl-AltGr-Dead-Keys.keylayout"
+label="com.waagbo.macos-enhancements.right-command"
+layout_path="$HOME/Library/Keyboard Layouts/$layout"
+agent_path="$HOME/Library/LaunchAgents/$label.plist"
+domain="gui/$(id -u)"
+
+stop_agent() {
+  launchctl bootout "$domain/$label" 2>/dev/null || return 0
+  # bootout returns before launchd has let go of the label.
+  for _ in 1 2 3 4 5 6 7 8 9 10; do
+    launchctl print "$domain/$label" >/dev/null 2>&1 || return 0
+    sleep 0.2
+  done
+}
+
+# True if the only active remap is ours, so clearing it can't remove another.
+only_our_remap() {
+  local active
+  active="$(hidutil property --get UserKeyMapping | awk '/HIDKeyboardModifierMapping/ {print $1 $3}' | sort -u)"
+  [ "$active" = "HIDKeyboardModifierMappingDst30064771298;
+HIDKeyboardModifierMappingSrc30064771303;" ]
+}
+
+install_all() {
+  mkdir -p "$(dirname "$layout_path")" "$(dirname "$agent_path")"
+  # -X leaves the download's quarantine flag behind.
+  cp -X "$source_dir/$layout" "$layout_path"
+  stop_agent
+  cp -X "$source_dir/$label.plist" "$agent_path"
+  chmod 644 "$layout_path" "$agent_path"
+  if ! launchctl bootstrap "$domain" "$agent_path"; then
+    echo "Couldn't start the remap now; it will start at your next login." >&2
+  fi
+}
+
+uninstall_all() {
+  stop_agent
+  rm -f "$agent_path" "$layout_path"
+  if only_our_remap; then
+    hidutil property --set '{"UserKeyMapping":[]}' >/dev/null
+  fi
+}
+
+case "${1:-}" in
+  install) install_all ;;
+  uninstall) uninstall_all ;;
+  *) echo "Usage: $0 install|uninstall" >&2; exit 64 ;;
+esac
