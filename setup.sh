@@ -29,13 +29,17 @@ HIDKeyboardModifierMappingSrc30064771303;" ]
 
 install_all() {
   mkdir -p "$(dirname "$layout_path")" "$(dirname "$agent_path")"
-  # -X leaves the download's quarantine flag behind.
-  cp -X "$source_dir/$layout" "$layout_path"
   stop_agent
-  cp -X "$source_dir/$label.plist" "$agent_path"
+  cp "$source_dir/$layout" "$layout_path"
+  cp "$source_dir/$label.plist" "$agent_path"
   chmod 644 "$layout_path" "$agent_path"
-  if ! launchctl bootstrap "$domain" "$agent_path"; then
-    echo "Couldn't start the remap now; it will start at your next login." >&2
+  # Homebrew quarantines downloads, and launchd refuses a quarantined agent.
+  xattr -d com.apple.quarantine "$layout_path" "$agent_path" 2>/dev/null || true
+
+  if launchctl print "$domain" >/dev/null 2>&1; then
+    launchctl bootstrap "$domain" "$agent_path"
+  else
+    echo "You aren't logged in to the desktop; the remap will start when you are."
   fi
 }
 
